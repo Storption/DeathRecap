@@ -1,6 +1,6 @@
 # DeathRecap
 
-Shows a player a recap of their death once they enter spectator. The wording depends on the kind of death (player, SCP, zombie, teamkill, environment, custom reason, unknown), with optional detail lines (distance, hit location, killer health, damage dealt, damage breakdown by source, survival time, location, kills that life). Current version: **v2.2.0**.
+Shows a player a recap of their death once they enter spectator. The wording depends on the kind of death (player, SCP, zombie, teamkill, environment, custom reason, unknown), with optional detail lines (distance, hit location, killer health, damage dealt, damage breakdown by source, survival time, location, kills that life, score against the killer). Current version: **v2.3.0** (SCP:SL 15.0, EXILED 10).
 
 See `../CLAUDE.md` for shared plugin conventions and the `AutoUpdate` module design.
 
@@ -13,7 +13,7 @@ See `../CLAUDE.md` for shared plugin conventions and the `AutoUpdate` module des
 - `Modules/DeathContext.cs` — the data one recap is built from
 - `Modules/RecapFormatter.cs` — builds the text from a `DeathContext` using `Translation` templates and `Config` toggles
 - `Modules/RoleDisplay.cs` — role names, including custom roles
-- `Modules/CauseNames.cs` — readable names for `DamageType`
+- `Modules/CauseNames.cs` — readable names for `DamageType`. The translation's damage names are keyed by string and matched by the longest prefix: EXILED 10 renamed and split many damage types, and one unknown enum key makes EXILED reset a server's whole translation file, so never key them by the enum again.
 - `Modules/DeathDetails.cs` — hit location and death location
 - `Modules/AutoUpdate.cs` — shared module, see `../CLAUDE.md`
 
@@ -29,6 +29,9 @@ Same shape as RoundMoments' `CustomTeam` (name, membership check, settable `Colo
 
 ## Known history / gotchas
 
+- `DeathClassifier.GetCause` recognises the Tesla gate by the game's own `TeslaDamageHandler`: EXILED 10.0.0-beta1 reports it as `DamageType.Unknown`.
+- The score line counts kills both ways between the player and their killer this round (`KillsBetween`). EXILED never overwrites `recap_layout`, so servers updating to 2.3.0 have to add `score` themselves; say so in the release notes.
+- Names in the damage breakdown carry their own color tags, so nothing may measure or cut that text.
 - The recap display is a MEC coroutine (`Timing.RunCoroutine` in `RecapLoop`), not `async void`/`Task.Delay`. `StopRecap`/`OnLeft`/`ResetState` kill it cleanly, and `UnregisterEvents` calls `ResetState`.
 - Damage is the drop in health + Hume Shield + artificial health (`TotalHealth`), not `Health` alone. `HealthBeforeHit` is cleared on every `Hurting` and consumed on `Hurt`, so a stale snapshot can't be reused. Hits with no attacker are recorded per `DamageType` in `DamageTakenByCause`.
 - Event order: `Hurt` fires right after `ApplyDamage` and before death, so the killing blow is counted. `KillPlayer` sets the role to Spectator (firing `Spawned`) BEFORE `Died` fires, so anything about the victim's position must be captured on `Dying` (`OnPlayerDying` does this for the death location).

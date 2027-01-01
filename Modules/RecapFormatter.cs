@@ -52,6 +52,9 @@
             "kills" => Config.ShowKillsThisLife && death.KillsThisLife > 0
                 ? string.Format(Translation.KillsLine, death.KillsThisLife)
                 : null,
+            "score" => Config.ShowScore && death.DeathsToKiller > 0
+                ? string.Format(Translation.ScoreLine, death.KillsOnKiller, death.DeathsToKiller, death.KillerColor)
+                : null,
             _ => null,
         };
 

@@ -33,6 +33,10 @@
 
         public int KillsThisLife { get; set; }
 
+        public int KillsOnKiller { get; set; }
+
+        public int DeathsToKiller { get; set; }
+
         public string KillerColor { get; set; } = "#FFFFFF";
 
         public string LocationColor { get; set; } = "#FFFFFF";

@@ -67,11 +67,14 @@
         [Description("The line showing how many kills you got that life. {0} is the number of kills.")]
         public string KillsLine { get; set; } = "<color=#00FF00>Kills this life:</color> {0}";
 
+        [Description("The line showing how often you and your killer have killed each other this round, this death included. {0} is your kills, {1} is theirs, {2} is their color.")]
+        public string ScoreLine { get; set; } = "<color=#FFA500>You vs them:</color> {0} - <color={2}>{1}</color>";
+
         [Description("What goes between details that share a line.")]
         public string DetailSeparator { get; set; } = " <color=#777777>|</color> ";
 
-        [Description("The names shown for each weapon and cause of death. Remove an entry to use an automatically formatted name instead.")]
-        public Dictionary<Exiled.API.Enums.DamageType, string> DamageTypeNames { get; set; } = Modules.CauseNames.BuildDefaults();
+        [Description("The names shown for each weapon and cause of death. An entry also covers every cause whose name starts with it and has no entry of its own (Scp096 covers Scp096Charge). Remove an entry to use an automatically formatted name instead.")]
+        public Dictionary<string, string> DamageTypeNames { get; set; } = Modules.CauseNames.BuildDefaults();
 
         [Description("The name shown for each base role. Remove an entry to use an automatically formatted name instead.")]
         public Dictionary<RoleTypeId, string> RoleNames { get; set; } = Modules.RoleDisplay.BuildDefaults();

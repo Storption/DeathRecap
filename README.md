@@ -20,7 +20,7 @@ When a player dies, they're shown what killed them, worded for the kind of death
 - **Killed by the environment** - falls, the Tesla gate, decontamination, the warhead, bleeding, poison and so on.
 - **Custom deaths** - scripted or plugin-made deaths show their own death text.
 
-Beneath that it can show the distance of the killing blow, how much damage you dealt to your killer, the killer's remaining health, and everything that hurt you - "You took 100: Alex 60, Sam 32, Bleeding 8" - plus how long you survived, where you died, and your kills that life. Every line can be switched off, reworded or renamed.
+Beneath that it can show the distance of the killing blow, how much damage you dealt to your killer, the killer's remaining health, and everything that hurt you - "You took 100: Alex 60, Sam 32, Bleeding 8" - plus how long you survived, where you died, your kills that life, and the score between you and your killer this round. Players' names in the damage list are in their role color too. Every line can be switched off, reworded or renamed.
 
 Damage counts everything that was actually absorbed, including Hume Shield and artificial health.
 
@@ -30,7 +30,7 @@ By default, the recap stays on screen for as long as the player remains spectati
 
 **Custom teams** - plugins that add their own teams or roles can register them, so kills between them are judged correctly and their names show in their own color. See [For developers](#for-developers).
 
-**Auto-update** - checks this plugin's own GitHub repo for a newer release, and if found, downloads it, verifies it against the release's SHA-256, and applies it. If restarting is enabled, players are told in-game and the server restarts once the round ends.
+**Auto-update** - checks this plugin's own GitHub repo for a newer release, and if found, downloads it, verifies it against the release's SHA-256, and applies it. If restarting is enabled, players are told in-game and the server restarts once the round ends. Pre-releases are only mentioned in the server log, unless `auto_update_prereleases` is on.
 
 ## For developers
 
@@ -57,7 +57,7 @@ CustomTeams.Unregister(team); // in OnDisabled
 
 ## Requirements
 
-- [EXILED](https://github.com/ExMod-Team/EXILED) 9.14.2 or later
+- [EXILED](https://github.com/ExMod-Team/EXILED) 10.0.0 or later
 
 ## Installation
 
@@ -78,11 +78,12 @@ recap_duration_seconds: 0
 hint_line_padding: 15
 # The recap text's size, as a percentage of the default hint size.
 hint_text_size_percent: 80
-# How the detail lines under the recap's first line are arranged, one entry per line. List what goes on each line, separated by commas: hit, distance, killer_health, damage_dealt, damage_taken, survival, location, kills. Anything switched off elsewhere in this config is skipped, and a line with nothing to show is left out.
+# How the detail lines under the recap's first line are arranged, one entry per line. List what goes on each line, separated by commas: hit, distance, killer_health, damage_dealt, damage_taken, survival, location, kills, score. Anything switched off elsewhere in this config is skipped, and a line with nothing to show is left out.
 recap_layout:
 - hit, distance, killer_health
 - damage_dealt, damage_taken
-- survival, location, kills
+- survival, location
+- kills, score
 # Whether a recap is shown when nobody killed the player (falls, the Tesla gate, the warhead, scripted deaths and so on).
 show_environmental_deaths: true
 # Whether where a firearm hit landed (headshot, body shot, limb shot) is shown.
@@ -105,6 +106,8 @@ show_location: true
 show_room: true
 # Whether the number of kills the player got that life is shown. Not shown if they had none.
 show_kills_this_life: true
+# Whether how often the player and their killer have killed each other this round is shown. Needs score in recap_layout.
+show_score: true
 # Whether roles added by custom role plugins are shown by their own name instead of their base role's.
 custom_role_names_enabled: true
 # Whether UncomplicatedCustomRoles, if installed, is asked for a player's role name.
@@ -113,13 +116,17 @@ custom_role_names_from_ucr: true
 custom_role_names_from_custom_info: false
 # Whether to check for and automatically install updates.
 auto_update_enabled: true
+# Whether to install pre-releases too, as soon as they're out. They can need a newer version of the game or EXILED than this server has. When off, a newer pre-release is only mentioned in the log.
+auto_update_prereleases: false
 # Whether to keep a backup of the previous .dll before replacing it with an update.
-auto_update_backup: true
+auto_update_backup: false
 # Whether to automatically restart the server once the current round ends, to apply a downloaded update. Never restarts mid-round.
 auto_update_restart: true
 ```
 
-The recap's wording is configurable via the generated translation file: every line's layout, and the names shown for each weapon, cause of death, role, zone and hit location.
+The recap's wording is configurable via the generated translation file: every line's layout, and the names shown for each weapon, cause of death, role, zone and hit location. A damage name also covers every cause that starts with it and has no name of its own, so `Explosion` names all the explosions.
+
+Updating from an older version keeps your `recap_layout`: add `score` to one of its lines to show the score.
 
 ## Showcase
 

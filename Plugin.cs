@@ -13,9 +13,9 @@
 
         public override string Prefix => "DeathRecap";
 
-        public override Version RequiredExiledVersion { get; } = new Version(9, 14, 2);
+        public override Version RequiredExiledVersion { get; } = new Version(10, 0, 0);
 
-        public override Version Version { get; } = new Version(2, 2, 0);
+        public override Version Version { get; } = new Version(2, 3, 0);
 
         public override void OnEnabled()
         {

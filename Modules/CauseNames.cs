@@ -1,5 +1,6 @@
 ﻿namespace DeathRecap.Modules
 {
+    using System;
     using System.Collections.Generic;
     using System.Text.RegularExpressions;
     using DamageType = Exiled.API.Enums.DamageType;
@@ -8,72 +9,96 @@
     {
         private static readonly Regex WordBoundary = new("(?<=[a-z0-9])(?=[A-Z])", RegexOptions.Compiled);
 
-        public static Dictionary<DamageType, string> BuildDefaults()
+        // Keyed by name: EXILED resets the whole translation file when an enum key in it no longer exists.
+        public static Dictionary<string, string> BuildDefaults()
         {
-            return new Dictionary<DamageType, string>
+            return new Dictionary<string, string>
             {
-                [DamageType.Firearm] = "a firearm",
-                [DamageType.E11Sr] = "the E-11 SR",
-                [DamageType.Crossvec] = "the Crossvec",
-                [DamageType.Logicer] = "the Logicer",
-                [DamageType.Revolver] = "the Revolver",
-                [DamageType.Shotgun] = "the Shotgun",
-                [DamageType.AK] = "the AK",
-                [DamageType.Com15] = "the COM-15",
-                [DamageType.Com18] = "the COM-18",
-                [DamageType.Com45] = "the COM-45",
-                [DamageType.Fsp9] = "the FSP-9",
-                [DamageType.ParticleDisruptor] = "the Particle Disruptor",
-                [DamageType.Frmg0] = "the FR-MG-0",
-                [DamageType.A7] = "the A7",
-                [DamageType.Jailbird] = "the Jailbird",
-                [DamageType.MicroHid] = "the Micro H.I.D.",
-                [DamageType.Scp127] = "SCP-127",
-                [DamageType.Explosion] = "an explosion",
-                [DamageType.Scp018] = "SCP-018",
-                [DamageType.Scp207] = "an SCP-207 overdose",
-                [DamageType.Falldown] = "a fall",
-                [DamageType.Warhead] = "the Alpha Warhead",
-                [DamageType.Decontamination] = "decontamination",
-                [DamageType.Asphyxiation] = "suffocation",
-                [DamageType.Poison] = "poison",
-                [DamageType.Bleeding] = "bleeding",
-                [DamageType.Tesla] = "a Tesla gate",
-                [DamageType.Recontainment] = "recontainment",
-                [DamageType.Crushed] = "being crushed",
-                [DamageType.FemurBreaker] = "the femur breaker",
-                [DamageType.PocketDimension] = "the pocket dimension",
-                [DamageType.FriendlyFireDetector] = "friendly fire",
-                [DamageType.SeveredHands] = "severed hands",
-                [DamageType.SeveredEyes] = "severed eyes",
-                [DamageType.Hypothermia] = "hypothermia",
-                [DamageType.CardiacArrest] = "cardiac arrest",
-                [DamageType.Strangled] = "being strangled",
-                [DamageType.Marshmallow] = "a marshmallow",
-                [DamageType.Scp1507] = "SCP-1507",
-                [DamageType.Scp956] = "SCP-956",
-                [DamageType.SnowBall] = "a snowball",
-                [DamageType.GrayCandy] = "gray candy",
-                [DamageType.Scp1509] = "SCP-1509",
-                [DamageType.Scp049] = "SCP-049's touch",
-                [DamageType.Scp096] = "SCP-096's rage",
-                [DamageType.Scp173] = "a neck snap",
-                [DamageType.Scp939] = "SCP-939's bite",
-                [DamageType.Scp0492] = "zombie claws",
-                [DamageType.Scp106] = "SCP-106",
-                [DamageType.Scp3114] = "SCP-3114",
-                [DamageType.Scp] = "an SCP attack",
-                [DamageType.Silent] = "unknown causes",
-                [DamageType.Custom] = "unknown causes",
-                [DamageType.Unknown] = "unknown causes",
+                ["Firearm"] = "a firearm",
+                ["E11Sr"] = "the E-11 SR",
+                ["Crossvec"] = "the Crossvec",
+                ["Logicer"] = "the Logicer",
+                ["Revolver"] = "the Revolver",
+                ["Shotgun"] = "the Shotgun",
+                ["AK"] = "the AK",
+                ["Com15"] = "the COM-15",
+                ["Com18"] = "the COM-18",
+                ["Com45"] = "the COM-45",
+                ["Fsp9"] = "the FSP-9",
+                ["ParticleDisruptor"] = "the Particle Disruptor",
+                ["Frmg0"] = "the FR-MG-0",
+                ["A7"] = "the A7",
+                ["Jailbird"] = "the Jailbird",
+                ["JailbirdCharged"] = "a Jailbird charge",
+                ["MicroHid"] = "the Micro H.I.D.",
+                ["Scp127"] = "SCP-127",
+                ["Explosion"] = "an explosion",
+                ["ExplosionGrenade"] = "a grenade",
+                ["ExplosionScp018"] = "SCP-018",
+                ["ExplosionCola"] = "an exploding cola",
+                ["ExplosionPinkCandy"] = "pink candy",
+                ["ExplosionDisruptor"] = "the Particle Disruptor",
+                ["ExplosionJailbird"] = "an exploding Jailbird",
+                ["Scp018"] = "SCP-018",
+                ["Scp207"] = "an SCP-207 overdose",
+                ["Falldown"] = "a fall",
+                ["Warhead"] = "the Alpha Warhead",
+                ["Decontamination"] = "decontamination",
+                ["Asphyxiation"] = "suffocation",
+                ["Poison"] = "poison",
+                ["Bleeding"] = "bleeding",
+                ["Tesla"] = "a Tesla gate",
+                ["Recontainment"] = "recontainment",
+                ["Crushed"] = "being crushed",
+                ["FemurBreaker"] = "the femur breaker",
+                ["PocketDimension"] = "the pocket dimension",
+                ["FriendlyFireDetector"] = "friendly fire",
+                ["SeveredHands"] = "severed hands",
+                ["SeveredEyes"] = "severed eyes",
+                ["Hypothermia"] = "hypothermia",
+                ["CardiacArrest"] = "cardiac arrest",
+                ["Strangled"] = "being strangled",
+                ["Marshmallow"] = "a marshmallow",
+                ["Scp1507"] = "SCP-1507",
+                ["Scp956"] = "SCP-956",
+                ["SnowBall"] = "a snowball",
+                ["GrayCandy"] = "gray candy",
+                ["Scp1509"] = "SCP-1509",
+                ["Scp049"] = "SCP-049's touch",
+                ["Scp096"] = "SCP-096's rage",
+                ["Scp096GateKill"] = "a gate torn open by SCP-096",
+                ["Scp096Charge"] = "SCP-096's charge",
+                ["Scp173"] = "a neck snap",
+                ["Scp939"] = "SCP-939's bite",
+                ["Scp939Claw"] = "SCP-939's claws",
+                ["Scp939Lunge"] = "SCP-939's lunge",
+                ["Scp953"] = "SCP-953",
+                ["Scp953Slash"] = "SCP-953's claws",
+                ["Scp953Pounce"] = "SCP-953's pounce",
+                ["Scp953Grappled"] = "SCP-953's grip",
+                ["Scp0492"] = "zombie claws",
+                ["Scp106"] = "SCP-106",
+                ["Scp3114"] = "SCP-3114",
+                ["Scp"] = "an SCP attack",
+                ["Silent"] = "unknown causes",
+                ["Custom"] = "unknown causes",
+                ["Unknown"] = "unknown causes",
             };
         }
 
         public static string Get(DamageType type)
         {
-            return Plugin.Instance!.Translation.DamageTypeNames.TryGetValue(type, out string? name) && !string.IsNullOrWhiteSpace(name)
-                ? name
-                : WordBoundary.Replace(type.ToString(), " ");
+            string cause = type.ToString();
+            string match = string.Empty;
+            string? name = null;
+
+            foreach (KeyValuePair<string, string> entry in Plugin.Instance!.Translation.DamageTypeNames)
+            {
+                if (entry.Key.Length > match.Length && cause.StartsWith(entry.Key, StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(entry.Value))
+                    (match, name) = (entry.Key, entry.Value);
+            }
+
+            return name ?? WordBoundary.Replace(cause, " ");
         }
     }
 }

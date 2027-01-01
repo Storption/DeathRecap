@@ -21,12 +21,13 @@
         [Description("The recap text's size, as a percentage of the default hint size.")]
         public int HintTextSizePercent { get; set; } = 80;
 
-        [Description("How the detail lines under the recap's first line are arranged, one entry per line. List what goes on each line, separated by commas: hit, distance, killer_health, damage_dealt, damage_taken, survival, location, kills. Anything switched off elsewhere in this config is skipped, and a line with nothing to show is left out.")]
+        [Description("How the detail lines under the recap's first line are arranged, one entry per line. List what goes on each line, separated by commas: hit, distance, killer_health, damage_dealt, damage_taken, survival, location, kills, score. Anything switched off elsewhere in this config is skipped, and a line with nothing to show is left out.")]
         public List<string> RecapLayout { get; set; } = new()
         {
             "hit, distance, killer_health",
             "damage_dealt, damage_taken",
-            "survival, location, kills",
+            "survival, location",
+            "kills, score",
         };
 
         [Description("Whether a recap is shown when nobody killed the player (falls, the Tesla gate, the warhead, scripted deaths and so on).")]
@@ -62,6 +63,9 @@
         [Description("Whether the number of kills the player got that life is shown. Not shown if they had none.")]
         public bool ShowKillsThisLife { get; set; } = true;
 
+        [Description("Whether how often the player and their killer have killed each other this round is shown. Needs score in recap_layout.")]
+        public bool ShowScore { get; set; } = true;
+
         [Description("Whether roles added by custom role plugins are shown by their own name instead of their base role's.")]
         public bool CustomRoleNamesEnabled { get; set; } = true;
 
@@ -73,6 +77,9 @@
 
         [Description("Whether to check for and automatically install updates.")]
         public bool AutoUpdateEnabled { get; set; } = true;
+
+        [Description("Whether to install pre-releases too, as soon as they're out. They can need a newer version of the game or EXILED than this server has. When off, a newer pre-release is only mentioned in the log.")]
+        public bool AutoUpdatePrereleases { get; set; } = false;
 
         [Description("Whether to keep a backup of the previous .dll before replacing it with an update.")]
         public bool AutoUpdateBackup { get; set; } = false;

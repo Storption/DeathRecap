@@ -7,6 +7,7 @@
     using Exiled.API.Features.DamageHandlers;
     using Exiled.Events.EventArgs.Player;
     using Exiled.Events.EventArgs.Server;
+    using Footprinting;
     using MEC;
     using PlayerRoles;
     using System;
@@ -29,6 +30,7 @@
         private static readonly Dictionary<int, int> KillsThisLife = new();
         private static readonly Dictionary<int, (string Text, string Color)> DeathLocations = new();
         private static readonly Dictionary<int, CustomTeam?> DyingTeams = new();
+        private static readonly Dictionary<(int Killer, int Victim), int> KillsBetween = new();
 
         private static Config Config => Plugin.Instance!.Config;
         private static Translation Translation => Plugin.Instance!.Translation;
@@ -86,6 +88,9 @@
             KillsThisLife.Remove(id);
             DeathLocations.Remove(id);
             DyingTeams.Remove(id);
+
+            foreach ((int, int) pair in KillsBetween.Keys.Where(pair => pair.Killer == id || pair.Victim == id).ToList())
+                KillsBetween.Remove(pair);
         }
 
         private static void ResetState()
@@ -103,6 +108,7 @@
             KillsThisLife.Clear();
             DeathLocations.Clear();
             DyingTeams.Clear();
+            KillsBetween.Clear();
         }
 
         private static void OnSpawned(SpawnedEventArgs ev)
@@ -177,7 +183,7 @@
                     DamageTakenByCause[victimId] = causes;
                 }
 
-                DamageType cause = ev.DamageHandler.Type;
+                DamageType cause = DeathClassifier.GetCause(ev.DamageHandler);
                 causes.TryGetValue(cause, out float currentCause);
                 causes[cause] = currentCause + actualDamage;
 
@@ -188,7 +194,10 @@
             }
 
             int attackerId = ev.Attacker.Id;
-            AttackerNames[attackerId] = ev.Attacker.Nickname;
+            Footprint footprint = ev.DamageHandler.AttackerFootprint;
+            RoleTypeId attackerRole = footprint.IsSet ? footprint.Role : ev.Attacker.Role.Type;
+            string attackerColor = CustomTeams.Get(ev.Attacker)?.Color ?? attackerRole.GetColor().ToHex();
+            AttackerNames[attackerId] = $"<color={attackerColor}>{ev.Attacker.Nickname}</color>";
 
             if (!DamageTakenFrom.TryGetValue(victimId, out Dictionary<int, float>? incoming))
             {
@@ -265,11 +274,14 @@
             {
                 KillsThisLife.TryGetValue(killer.Id, out int killerKills);
                 KillsThisLife[killer.Id] = killerKills + 1;
+
+                KillsBetween.TryGetValue((killer.Id, victimId), out int deathsToKiller);
+                KillsBetween[(killer.Id, victimId)] = deathsToKiller + 1;
             }
 
             if (Config.Debug)
             {
-                Log.Debug($"Death: {victim.Nickname} (id={victimId}) - category={category}, type={ev.DamageHandler.Type}{(customReason is null ? string.Empty : $", reason='{customReason}'")}.");
+                Log.Debug($"Death: {victim.Nickname} (id={victimId}) - category={category}, type={DeathClassifier.GetCause(ev.DamageHandler)}{(customReason is null ? string.Empty : $", reason='{customReason}'")}.");
                 Log.Debug($"Damage taken by {victim.Nickname}: {string.Join(", ", breakdown.Select(entry => $"{entry.Key} {entry.Value:F0}"))}.");
             }
 
@@ -279,7 +291,7 @@
             DeathContext death = new()
             {
                 Category = category,
-                CauseName = killerTeam?.AttackName?.Invoke(victim) ?? CauseNames.Get(ev.DamageHandler.Type),
+                CauseName = killerTeam?.AttackName?.Invoke(victim) ?? CauseNames.Get(DeathClassifier.GetCause(ev.DamageHandler)),
                 CustomReason = customReason,
                 Breakdown = breakdown,
                 HitLocation = DeathDetails.DescribeHit(ev),
@@ -299,6 +311,13 @@
                 death.KillerColor = killerTeam?.Color ?? killerRole.GetColor().ToHex();
                 death.KillerName = $"<color={death.KillerColor}>{killer.Nickname}</color>";
                 death.KillerRole = sameLife ? RoleDisplay.Get(killer, out roleSource) : RoleDisplay.GetBaseRoleName(killerRole);
+
+                if (category is not DeathCategory.TeamKill)
+                {
+                    KillsBetween.TryGetValue((victimId, killerId), out int killsOnKiller);
+                    death.KillsOnKiller = killsOnKiller;
+                    death.DeathsToKiller = KillsBetween[(killerId, victimId)];
+                }
 
                 if (sameLife)
                 {

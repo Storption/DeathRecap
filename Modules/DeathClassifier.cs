@@ -3,10 +3,12 @@
     using DeathRecap.API;
     using Exiled.API.Enums;
     using Exiled.API.Features;
+    using Exiled.API.Features.DamageHandlers;
     using Exiled.Events.EventArgs.Player;
     using Footprinting;
     using PlayerRoles;
     using PlayerStatsSystem;
+    using _Scripts.Multiplayer_Core.PlayerStats;
 
     public enum DeathCategory
     {
@@ -33,7 +35,7 @@
 
             Player? killer = ev.Attacker;
             if (killer is null || killer == ev.Player)
-                return ev.DamageHandler.Type == DamageType.Unknown ? DeathCategory.Unknown : DeathCategory.Environment;
+                return GetCause(ev.DamageHandler) == DamageType.Unknown ? DeathCategory.Unknown : DeathCategory.Environment;
 
             RoleTypeId killerRole = GetKillerRole(ev, killer);
             if (!CustomTeams.AreEnemies(killerRole, killerTeam, ev.TargetOldRole, victimTeam))
@@ -44,6 +46,9 @@
 
             return killerRole.GetTeam() == Team.SCPs ? DeathCategory.Scp : DeathCategory.Player;
         }
+
+        // EXILED has no type for the game's own Tesla handler yet and calls it Unknown.
+        public static DamageType GetCause(CustomDamageHandler handler) => handler.Is(out TeslaDamageHandler _) ? DamageType.Tesla : handler.Type;
 
         public static RoleTypeId GetKillerRole(DiedEventArgs ev, Player killer)
         {
